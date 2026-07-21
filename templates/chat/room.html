@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Chat — TechShop{% endblock %}
+{% block extra_styles %}
+.chat-pg{max-width:640px;margin:0 auto;padding:20px 20px 0;display:flex;flex-direction:column;height:calc(100vh - 62px)}
+.chat-header{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:14px;display:flex;align-items:center;gap:12px;flex-shrink:0}
+.ch-av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--purple2));display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#fff}
+.ch-name{font-size:14px;font-weight:600;color:var(--text)}
+.ch-sub{font-size:12px;color:var(--text3)}
+.messages{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-bottom:14px}
+.msg{display:flex;flex-direction:column;max-width:75%}
+.msg.mine{align-self:flex-end;align-items:flex-end}
+.msg.other{align-self:flex-start;align-items:flex-start}
+.msg-bubble{padding:10px 14px;border-radius:14px;font-size:13px;line-height:1.5}
+.msg.mine .msg-bubble{background:linear-gradient(135deg,var(--purple),var(--purple2));color:#fff;border-radius:14px 14px 4px 14px}
+.msg.other .msg-bubble{background:var(--bg2);border:1px solid var(--border);color:var(--text);border-radius:14px 14px 14px 4px}
+.msg-time{font-size:10px;color:var(--text3);margin-top:3px;padding:0 4px}
+.chat-form{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:10px 14px;margin:14px 0;display:flex;gap:10px;flex-shrink:0}
+.chat-input{flex:1;background:none;border:none;color:var(--text);font-size:13px;font-family:inherit;outline:none}
+.chat-send{background:var(--purple);border:none;color:#fff;width:36px;height:36px;border-radius:10px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:opacity 0.18s}
+.chat-send:hover{opacity:0.85}
+{% endblock %}
+{% block content %}
+<div class="chat-pg">
+  <div class="chat-header">
+    <a href="{% if is_seller %}{% url 'seller_chat_list' %}{% else %}{% url 'chat_list' %}{% endif %}" style="color:var(--text3);text-decoration:none;margin-right:4px;font-size:18px">←</a>
+    <div class="ch-av">{% if is_seller %}{{ room.buyer.username|first|upper }}{% else %}{{ room.seller.shop_name|first|upper }}{% endif %}</div>
+    <div>
+      <div class="ch-name">{% if is_seller %}{{ room.buyer.username }}{% else %}{{ room.seller.shop_name }}{% endif %}</div>
+      {% if room.product %}<div class="ch-sub">{{ room.product.name }}</div>{% endif %}
+    </div>
+  </div>
+
+  <div class="messages" id="msgs">
+    {% for msg in messages %}
+    <div class="msg {% if msg.sender == request.user %}mine{% else %}other{% endif %}">
+      <div class="msg-bubble">{{ msg.text }}</div>
+      <div class="msg-time">{{ msg.created_at|date:"H:i" }}</div>
+    </div>
+    {% empty %}
+    <div style="text-align:center;padding:40px;color:var(--text3)">
+      <div style="font-size:32px;margin-bottom:8px">👋</div>
+      Suhbatni boshlang!
+    </div>
+    {% endfor %}
+  </div>
+
+  <form method="POST" class="chat-form">
+    {% csrf_token %}
+    <input type="text" name="text" class="chat-input" placeholder="Xabar yozing..." autocomplete="off" required>
+    <button type="submit" class="chat-send">➤</button>
+  </form>
+</div>
+<script>
+var msgs = document.getElementById('msgs');
+if(msgs) msgs.scrollTop = msgs.scrollHeight;
+</script>
+{% endblock %}

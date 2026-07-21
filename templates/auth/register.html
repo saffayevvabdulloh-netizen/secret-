@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% block title %}Ro'yxatdan o'tish — TechShop{% endblock %}
+{% block extra_styles %}
+  body { display: flex; flex-direction: column; }
+  .auth-page { flex:1; display:flex; align-items:center; justify-content:center; padding:32px 20px; background: radial-gradient(ellipse at 50% 0%, rgba(99,102,241,0.1) 0%, transparent 60%); }
+  .auth-card { width:100%; max-width:440px; background:var(--bg2); border:1px solid var(--border); border-radius:18px; padding:28px; }
+  .auth-logo { text-align:center; font-size:20px; font-weight:800; margin-bottom:4px; background:linear-gradient(135deg,#818cf8,#c084fc); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .auth-sub { text-align:center; font-size:13px; color:var(--text3); margin-bottom:20px; }
+  .role-tabs { display:flex; gap:8px; margin-bottom:20px; }
+  .role-tab { flex:1; padding:10px; border-radius:10px; border:1px solid var(--border); background:var(--bg3); color:var(--text3); font-size:13px; font-weight:500; cursor:pointer; text-align:center; transition:all 0.18s; }
+  .role-tab.active { border-color:var(--purple); background:rgba(99,102,241,0.1); color:var(--text); }
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+  .field { margin-bottom:10px; }
+  .field label { display:block; font-size:11px; color:var(--text2); margin-bottom:4px; font-weight:500; }
+  .field input, .field select { width:100%; background:var(--bg3); border:1px solid var(--border); color:var(--text); padding:9px 12px; border-radius:9px; font-size:13px; font-family:'Inter',sans-serif; outline:none; transition:border-color 0.18s; }
+  .field input:focus { border-color:var(--purple); }
+  .avatar-wrap { display:flex; align-items:center; gap:12px; }
+  .avatar-preview { width:56px; height:56px; border-radius:50%; background:var(--bg3); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:22px; overflow:hidden; flex-shrink:0; }
+  .avatar-preview img { width:100%; height:100%; object-fit:cover; }
+  .seller-box { background:var(--bg3); border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:12px; display:none; }
+  .seller-box.show { display:block; }
+  .seller-box-title { font-size:12px; color:var(--text3); font-weight:600; margin-bottom:12px; }
+  .divider { border:none; border-top:1px solid var(--border); margin:14px 0; }
+  .error-box { background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.25); color:#f87171; font-size:13px; padding:10px 13px; border-radius:9px; margin-bottom:14px; }
+  .auth-footer { text-align:center; font-size:13px; color:var(--text3); margin-top:16px; }
+  .auth-footer a { color:var(--purple); text-decoration:none; }
+  .pass-hint { font-size:11px; color:var(--text3); margin-top:3px; }
+{% endblock %}
+{% block content %}
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-logo">⚡ TechShop</div>
+    <div class="auth-sub">Yangi hisob yarating</div>
+
+    {% if error %}<div class="error-box">{{ error }}</div>{% endif %}
+
+    <div class="role-tabs">
+      <div class="role-tab active" onclick="setRole('buyer',this)">🛒 Xaridor</div>
+      <div class="role-tab" onclick="setRole('seller',this)">🏪 Sotuvchi</div>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+      <input type="hidden" name="role" id="role-input" value="buyer">
+
+      <!-- Avatar -->
+      <div class="field">
+        <label>Profil rasmi (ixtiyoriy)</label>
+        <div class="avatar-wrap">
+          <div class="avatar-preview" id="avatar-preview">👤</div>
+          <input type="file" name="avatar" accept="image/*" onchange="previewAvatar(this)" style="flex:1">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="field" style="margin-bottom:0"><label>Ism *</label><input type="text" name="first_name" value="{{ first_name|default:'' }}" placeholder="Ism" required></div>
+        <div class="field" style="margin-bottom:0"><label>Familiya</label><input type="text" name="last_name" value="{{ last_name|default:'' }}" placeholder="Familiya"></div>
+      </div>
+
+      <div class="form-row" style="margin-top:10px">
+        <div class="field" style="margin-bottom:0"><label>Login *</label><input type="text" name="username" value="{{ username|default:'' }}" placeholder="falonchi99" required autofocus></div>
+        <div class="field" style="margin-bottom:0"><label>Telefon</label><input type="tel" name="phone" value="{{ phone|default:'' }}" placeholder="+998901234567"></div>
+      </div>
+
+      <div class="field" style="margin-top:10px"><label>Email</label><input type="email" name="email" value="{{ email|default:'' }}" placeholder="email@example.com"></div>
+
+      <hr class="divider">
+
+      <div class="form-row">
+        <div class="field" style="margin-bottom:0"><label>Parol *</label><input type="password" name="password" placeholder="Kamida 4 ta belgi" required></div>
+        <div class="field" style="margin-bottom:0"><label>Parolni tasdiqlang *</label><input type="password" name="password2" placeholder="Qayta kiriting" required></div>
+      </div>
+
+      <!-- Sotuvchi qo'shimcha maydonlar -->
+      <div class="seller-box" id="seller-box">
+        <div class="seller-box-title">🏪 Do'kon ma'lumotlari</div>
+        <div class="field"><label>Do'kon nomi *</label><input type="text" name="shop_name" placeholder="iPhone World"></div>
+        <div class="form-row">
+          <div class="field" style="margin-bottom:0"><label>Do'kon telefoni</label><input type="tel" name="shop_phone" placeholder="+998901234567"></div>
+          <div class="field" style="margin-bottom:0"><label>Manzil / Lokatsiya</label><input type="text" name="shop_location" placeholder="Toshkent, Chilonzor"></div>
+        </div>
+        <div class="field" style="margin-top:10px"><label>Yetkazish narxi (so'm, 0=bepul)</label><input type="number" name="delivery_price" placeholder="0" value="0"></div>
+      </div>
+
+      <button type="submit" class="btn-primary" style="width:100%;margin-top:14px;padding:12px">Ro'yxatdan o'tish</button>
+    </form>
+
+    <div class="auth-footer">Hisobingiz bormi? <a href="{% url 'login' %}">Kirish</a></div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+function setRole(role, el) {
+  document.getElementById('role-input').value = role;
+  document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('seller-box').classList.toggle('show', role === 'seller');
+}
+function previewAvatar(input) {
+  if (input.files && input.files[0]) {
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      var prev = document.getElementById('avatar-preview');
+      prev.innerHTML = '<img src="'+e.target.result+'">';
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+</script>
+{% endblock %}

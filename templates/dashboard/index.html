@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Boshqaruv paneli — TechShop{% endblock %}
+
+{% block extra_styles %}
+  .page { max-width: 1100px; margin: 0 auto; padding: 28px 20px 80px; }
+  .dash-header { font-size: 22px; font-weight: 700; margin-bottom: 24px; }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px,1fr)); gap: 12px; margin-bottom: 28px; }
+  .stat { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+  .stat-val { font-size: 26px; font-weight: 700; background: linear-gradient(135deg,#818cf8,#c084fc); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .stat-label { font-size: 12px; color: var(--text3); margin-top: 4px; }
+
+  .section-title { font-size: 15px; font-weight: 600; margin-bottom: 14px; }
+
+  table.orders-table { width: 100%; border-collapse: collapse; background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  table.orders-table th, table.orders-table td { padding: 12px 14px; font-size: 13px; text-align: left; border-bottom: 1px solid var(--border); }
+  table.orders-table th { color: var(--text3); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; }
+  table.orders-table tr:last-child td { border-bottom: none; }
+  .empty-state { padding: 40px; text-align: center; color: var(--text3); font-size: 13px; background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); }
+{% endblock %}
+
+{% block content %}
+<div class="page">
+  <div class="dash-header">🛠️ Boshqaruv paneli</div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-val">{{ total_sales|floatformat:0 }}</div>
+      <div class="stat-label">Umumiy savdo (so'm)</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val">{{ pending_count }}</div>
+      <div class="stat-label">Tasdiqlangan (kutilayotgan) buyurtmalar</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val">{{ products_count }}</div>
+      <div class="stat-label">Jami mahsulotlar</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val">{{ orders|length }}</div>
+      <div class="stat-label">So'nggi buyurtmalar</div>
+    </div>
+  </div>
+
+  <div class="section-title">So'nggi buyurtmalar</div>
+
+  {% if orders %}
+    <table class="orders-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Mijoz</th>
+          <th>Holati</th>
+          <th>To'lov turi</th>
+          <th>Summasi</th>
+          <th>Sana</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in orders %}
+        <tr>
+          <td>#{{ o.id }}</td>
+          <td>{{ o.user.username }}</td>
+          <td>{{ o.get_is_status_display }}</td>
+          <td>{{ o.get_payment_method_display }}</td>
+          <td>{{ o.total_order_price|floatformat:0 }} so'm</td>
+          <td>{{ o.created_at|date:"d.m.Y H:i" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <div class="empty-state">Hozircha buyurtmalar yo'q</div>
+  {% endif %}
+</div>
+{% endblock %}

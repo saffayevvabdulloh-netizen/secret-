@@ -1,0 +1,269 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ product.name }} — TechShop{% endblock %}
+{% block extra_styles %}
+.pg { max-width: 1100px; margin: 0 auto; padding: 28px 20px 80px; }
+.back { display:inline-flex; align-items:center; gap:6px; color:var(--text3); text-decoration:none; font-size:13px; margin-bottom:20px; transition:color 0.18s; }
+.back:hover { color:var(--purple); }
+.detail-grid { display:grid; grid-template-columns:1fr 1fr; gap:32px; margin-bottom:40px; }
+/* Gallery */
+.gallery { }
+.main-img { width:100%; height:380px; border-radius:16px; overflow:hidden; background:var(--bg2); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:80px; margin-bottom:10px; cursor:pointer; }
+.main-img img { width:100%; height:100%; object-fit:cover; }
+.thumbs { display:flex; gap:8px; flex-wrap:wrap; }
+.thumb { width:64px; height:64px; border-radius:10px; overflow:hidden; background:var(--bg2); border:2px solid var(--border); cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:22px; transition:border-color 0.18s; }
+.thumb:hover,.thumb.active { border-color:var(--purple); }
+.thumb img { width:100%; height:100%; object-fit:cover; }
+/* Info */
+.info-box { }
+.info-cat { font-size:11px; color:var(--purple); font-weight:600; letter-spacing:0.4px; text-transform:uppercase; margin-bottom:8px; }
+.info-name { font-size:26px; font-weight:800; color:#f1f5f9; margin-bottom:6px; line-height:1.3; }
+.info-brand { font-size:13px; color:var(--text3); margin-bottom:14px; }
+.info-rating { display:flex; align-items:center; gap:8px; margin-bottom:14px; }
+.rating-score { font-size:22px; font-weight:700; color:#f59e0b; }
+.rating-count { font-size:12px; color:var(--text3); }
+.info-price-row { display:flex; align-items:baseline; gap:10px; margin-bottom:8px; }
+.info-price { font-size:30px; font-weight:800; background:linear-gradient(135deg,#818cf8,#c084fc); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.info-old-price { font-size:16px; color:var(--text3); text-decoration:line-through; }
+.info-discount { background:#ef4444; color:#fff; font-size:12px; font-weight:700; padding:3px 8px; border-radius:6px; }
+.info-stock { font-size:13px; margin-bottom:16px; }
+.stock-in { color:var(--green); } .stock-out { color:var(--red); }
+/* Specs */
+.specs-box { background:var(--bg2); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:16px; }
+.specs-title { font-size:12px; color:var(--text3); font-weight:600; text-transform:uppercase; letter-spacing:0.4px; margin-bottom:12px; }
+.specs-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.spec-item { display:flex; flex-direction:column; }
+.spec-k { font-size:11px; color:var(--text3); }
+.spec-v { font-size:13px; font-weight:500; color:var(--text); }
+/* Seller box */
+.seller-box { background:var(--bg2); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:16px; }
+.seller-name-big { font-size:14px; font-weight:700; color:var(--text); margin-bottom:4px; }
+.seller-meta-row { display:flex; flex-wrap:wrap; gap:10px; font-size:12px; color:var(--text3); margin-bottom:12px; }
+/* Action buttons */
+.action-btns { display:flex; flex-direction:column; gap:8px; }
+.btn-wish { display:flex; align-items:center; justify-content:center; gap:8px; background:var(--bg3); border:1px solid var(--border); color:var(--text2); padding:11px; border-radius:11px; text-decoration:none; font-size:13px; font-weight:500; transition:all 0.18s; }
+.btn-wish:hover,.btn-wish.on { border-color:#ef4444; color:#ef4444; background:rgba(239,68,68,0.08); }
+/* Reviews */
+.reviews-section { margin-top:40px; }
+.reviews-title { font-size:18px; font-weight:700; margin-bottom:20px; }
+.review-form-box { background:var(--bg2); border:1px solid var(--border); border-radius:14px; padding:18px; margin-bottom:24px; }
+.star-row { display:flex; gap:6px; margin-bottom:12px; }
+.sr-btn { font-size:24px; cursor:pointer; color:var(--border2); background:none; border:none; padding:0; transition:color 0.1s; }
+.sr-btn.on { color:#f59e0b; }
+.rv-textarea { width:100%; background:var(--bg3); border:1px solid var(--border); color:var(--text); padding:10px 13px; border-radius:10px; font-size:13px; font-family:inherit; outline:none; resize:none; height:60px; transition:border-color 0.18s; }
+.rv-textarea:focus { border-color:var(--purple); }
+.reviews-list { display:flex; flex-direction:column; gap:14px; }
+.review-card { background:var(--bg2); border:1px solid var(--border); border-radius:14px; padding:16px; }
+.rv-header { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+.rv-av { width:36px; height:36px; border-radius:50%; background:linear-gradient(135deg,var(--purple),var(--purple2)); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; color:#fff; flex-shrink:0; }
+.rv-name { font-size:13px; font-weight:600; }
+.rv-score { font-size:12px; color:#f59e0b; font-weight:700; margin-left:auto; }
+.rv-date { font-size:11px; color:var(--text3); }
+.rv-text { font-size:13px; color:var(--text2); line-height:1.6; }
+/* Related */
+.related-section { margin-top:40px; }
+.related-title { font-size:18px; font-weight:700; margin-bottom:16px; }
+.related-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:12px; }
+.rel-card { background:var(--bg2); border:1px solid var(--border); border-radius:14px; overflow:hidden; text-decoration:none; transition:all 0.2s; }
+.rel-card:hover { border-color:rgba(99,102,241,0.5); transform:translateY(-2px); }
+.rel-img { height:140px; overflow:hidden; background:var(--bg3); display:flex; align-items:center; justify-content:center; font-size:36px; }
+.rel-img img { width:100%; height:100%; object-fit:cover; }
+.rel-info { padding:10px 12px; }
+.rel-name { font-size:12px; font-weight:600; color:var(--text); margin-bottom:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rel-price { font-size:13px; font-weight:700; color:#818cf8; }
+@media(max-width:700px) { .detail-grid{grid-template-columns:1fr} .main-img{height:260px} .specs-grid{grid-template-columns:1fr} }
+{% endblock %}
+{% block content %}
+<div class="pg">
+  <a href="{% url 'products' %}" class="back">← Orqaga</a>
+
+  <div class="detail-grid">
+    <!-- GALLERY -->
+    <div class="gallery">
+      <div class="main-img" id="mainImg">
+        {% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}" id="mainImgEl">
+        {% else %}<span>📱</span>{% endif %}
+      </div>
+      {% if images %}
+      <div class="thumbs">
+        {% if product.image %}
+        <div class="thumb active" onclick="setImg('{{ product.image.url }}', this)">
+          <img src="{{ product.image.url }}" alt="">
+        </div>
+        {% endif %}
+        {% for img in images %}
+        <div class="thumb" onclick="setImg('{{ img.image.url }}', this)">
+          <img src="{{ img.image.url }}" alt="">
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- INFO -->
+    <div class="info-box">
+      {% if product.category %}<div class="info-cat">{{ product.category.name }}</div>{% endif %}
+      <h1 class="info-name">{{ product.name }}</h1>
+      <div class="info-brand">{{ product.brand|default:'' }} {{ product.model_name|default:'' }}</div>
+
+      {% if product.avg_rating %}
+      <div class="info-rating">
+        <span class="rating-score">★ {{ product.avg_rating }}</span>
+        <span style="color:var(--text3);font-size:13px">/10</span>
+        <span class="rating-count">({{ product.review_count }} baho)</span>
+      </div>
+      {% endif %}
+
+      <div class="info-price-row">
+        <span class="info-price">{{ product.price|floatformat:0 }} so'm</span>
+        {% if product.old_price %}<span class="info-old-price">{{ product.old_price|floatformat:0 }} so'm</span>{% endif %}
+        {% if product.discount_percent %}<span class="info-discount">-{{ product.discount_percent }}%</span>{% endif %}
+      </div>
+
+      <div class="info-stock">
+        {% if product.in_stock %}<span class="stock-in">● Mavjud</span>{% else %}<span class="stock-out">● Tugagan</span>{% endif %}
+        <span class="badge {% if product.condition == 'new' %}badge-green{% elif product.condition == 'like_new' %}badge-purple{% else %}badge-orange{% endif %}" style="margin-left:8px">{{ product.get_condition_display }}</span>
+      </div>
+
+      <!-- SPECS -->
+      {% if product.storage or product.ram or product.color or product.battery or product.screen_size or product.camera or product.os or product.sim %}
+      <div class="specs-box">
+        <div class="specs-title">Texnik xususiyatlar</div>
+        <div class="specs-grid">
+          {% if product.storage %}<div class="spec-item"><span class="spec-k">💾 Xotira</span><span class="spec-v">{{ product.storage }}</span></div>{% endif %}
+          {% if product.ram %}<div class="spec-item"><span class="spec-k">🧠 RAM</span><span class="spec-v">{{ product.ram }}</span></div>{% endif %}
+          {% if product.color %}<div class="spec-item"><span class="spec-k">🎨 Rang</span><span class="spec-v">{{ product.color }}</span></div>{% endif %}
+          {% if product.battery %}<div class="spec-item"><span class="spec-k">🔋 Batareya</span><span class="spec-v">{{ product.battery }}</span></div>{% endif %}
+          {% if product.screen_size %}<div class="spec-item"><span class="spec-k">📺 Ekran</span><span class="spec-v">{{ product.screen_size }}</span></div>{% endif %}
+          {% if product.camera %}<div class="spec-item"><span class="spec-k">📷 Kamera</span><span class="spec-v">{{ product.camera }}</span></div>{% endif %}
+          {% if product.os %}<div class="spec-item"><span class="spec-k">⚙️ OS</span><span class="spec-v">{{ product.os }}</span></div>{% endif %}
+          {% if product.sim %}<div class="spec-item"><span class="spec-k">📶 SIM</span><span class="spec-v">{{ product.sim }}</span></div>{% endif %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- SELLER -->
+      {% if product.seller %}
+      <div class="seller-box">
+        <div style="font-size:11px;color:var(--text3);margin-bottom:4px">Sotuvchi</div>
+        <div class="seller-name-big">{{ product.seller.shop_name }} {% if product.seller.is_verified %}<span style="color:var(--purple)">✓</span>{% endif %}</div>
+        <div class="seller-meta-row">
+          {% if product.seller.phone %}<span>📞 {{ product.seller.phone }}</span>{% endif %}
+          {% if product.seller.location %}<span>📍 {{ product.seller.location }}</span>{% endif %}
+          {% if product.seller.delivery_price == 0 %}<span style="color:var(--green)">🚚 Bepul yetkazish</span>
+          {% else %}<span>🚚 {{ product.seller.delivery_price|floatformat:0 }} so'm</span>{% endif %}
+        </div>
+        {% if user.is_authenticated and product.seller.user != user %}
+        <a href="{% url 'start_chat' product.pk %}" class="btn-secondary" style="font-size:12px;padding:8px 16px;display:inline-flex">💬 Sotuvchi bilan gaplash</a>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      <!-- ACTION BUTTONS -->
+      <div class="action-btns">
+        {% if user.is_authenticated %}
+          {% if product.in_stock %}
+          <a href="{% url 'add_to_cart' product.pk %}" class="btn-primary">🛒 Savatga qo'shish</a>
+          {% else %}
+          <button class="btn-primary" disabled style="opacity:0.5;cursor:not-allowed">Tugagan</button>
+          {% endif %}
+          <a href="{% url 'toggle_wishlist' product.pk %}" class="btn-wish {% if in_wishlist %}on{% endif %}">
+            {% if in_wishlist %}❤️ Sevimlilardan olib tashlash{% else %}🤍 Sevimlilarga qo'shish{% endif %}
+          </a>
+        {% else %}
+          <a href="{% url 'login' %}" class="btn-primary">Kirish (sotib olish uchun)</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- TAVSIF -->
+  {% if product.description %}
+  <div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:40px">
+    <div style="font-size:12px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:10px">Tavsif</div>
+    <p style="font-size:14px;color:var(--text2);line-height:1.7">{{ product.description }}</p>
+  </div>
+  {% endif %}
+
+  <!-- BAHOLAR -->
+  <div class="reviews-section">
+    <div class="reviews-title">⭐ Baholar ({{ product.review_count }})</div>
+
+    {% if user.is_authenticated %}
+    <div class="review-form-box">
+      <div style="font-size:13px;font-weight:600;margin-bottom:10px">Baho bering</div>
+      <form method="POST" action="{% url 'add_review' product.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="rating" id="ratingInput" value="5">
+        <div class="star-row" id="starRow"></div>
+        <textarea name="comment" class="rv-textarea" placeholder="Izohingizni yozing..." required style="margin-bottom:10px"></textarea>
+        <button type="submit" class="btn-primary" style="padding:9px 22px;font-size:13px">Yuborish</button>
+      </form>
+    </div>
+    {% endif %}
+
+    <div class="reviews-list">
+      {% for r in product.reviews.all %}
+      <div class="review-card">
+        <div class="rv-header">
+          <div class="rv-av">{{ r.author.username|first|upper }}</div>
+          <div>
+            <div class="rv-name">{{ r.author.username }}</div>
+            <div class="rv-date">{{ r.created_at|date:"d.m.Y" }}</div>
+          </div>
+          <div class="rv-score">★ {{ r.rating }}/10</div>
+        </div>
+        <div class="rv-text">{{ r.comment }}</div>
+      </div>
+      {% empty %}
+      <div style="text-align:center;padding:30px;color:var(--text3)">
+        <div style="font-size:32px;margin-bottom:8px">⭐</div>
+        Hali baho yo'q. Birinchi bo'ling!
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- O'XSHASH MAHSULOTLAR -->
+  {% if related %}
+  <div class="related-section">
+    <div class="related-title">📱 O'xshash mahsulotlar</div>
+    <div class="related-grid">
+      {% for p in related %}
+      <a href="{% url 'product_detail' p.pk %}" class="rel-card">
+        <div class="rel-img">{% if p.image %}<img src="{{ p.image.url }}" alt="">{% else %}📱{% endif %}</div>
+        <div class="rel-info">
+          <div class="rel-name">{{ p.name }}</div>
+          <div class="rel-price">{{ p.price|floatformat:0 }} so'm</div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+// Gallery
+function setImg(url, el) {
+  var img = document.getElementById('mainImgEl');
+  if (img) img.src = url;
+  else document.getElementById('mainImg').innerHTML = '<img src="'+url+'" style="width:100%;height:100%;object-fit:cover" id="mainImgEl">';
+  document.querySelectorAll('.thumb').forEach(function(t){ t.classList.remove('active'); });
+  el.classList.add('active');
+}
+// Stars
+var selRating = 5;
+function initStars() {
+  var row = document.getElementById('starRow'); if (!row) return;
+  row.innerHTML = Array.from({length:10},(_,i)=>'<button type="button" class="sr-btn'+(i<5?' on':'')+'" onclick="setStar('+(i+1)+')">★</button>').join('');
+}
+function setStar(v) {
+  selRating = v;
+  document.getElementById('ratingInput').value = v;
+  document.querySelectorAll('.sr-btn').forEach(function(b,i){ b.classList.toggle('on', i < v); });
+}
+initStars();
+</script>
+{% endblock %}

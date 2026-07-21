@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}Savat — TechShop{% endblock %}
+{% block extra_styles %}
+  .page { max-width: 820px; margin: 0 auto; padding: 32px 20px 80px; }
+  .page-title { font-size: 22px; font-weight: 700; margin-bottom: 24px; }
+  .cart-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+  .cart-item { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; display: flex; align-items: center; gap: 14px; transition: border-color 0.18s; }
+  .cart-item:hover { border-color: var(--border2); }
+  .item-thumb { width: 62px; height: 62px; border-radius: 10px; overflow: hidden; background: var(--bg3); display: flex; align-items: center; justify-content: center; font-size: 26px; flex-shrink: 0; }
+  .item-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .item-info { flex: 1; min-width: 0; }
+  .item-name { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+  .item-unit { font-size: 12px; color: var(--text3); }
+  .item-qty-ctrl { display: flex; align-items: center; gap: 0; background: var(--bg3); border: 1px solid var(--border); border-radius: 9px; overflow: hidden; }
+  .qty-btn { background: none; border: none; color: var(--text2); width: 30px; height: 30px; cursor: pointer; font-size: 16px; transition: background 0.15s; display: flex; align-items: center; justify-content: center; }
+  .qty-btn:hover { background: var(--border); }
+  .qty-num { font-size: 13px; font-weight: 600; color: var(--text); padding: 0 10px; min-width: 28px; text-align: center; }
+  .item-total { font-size: 14px; font-weight: 700; min-width: 120px; text-align: right; background: linear-gradient(135deg,#818cf8,#c084fc); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .item-remove { width: 32px; height: 32px; border-radius: 8px; background: var(--bg3); border: 1px solid var(--border); color: var(--red); display: flex; align-items: center; justify-content: center; text-decoration: none; transition: all 0.18s; flex-shrink: 0; font-size: 14px; }
+  .item-remove:hover { background: rgba(239,68,68,0.1); border-color: var(--red); }
+
+  .summary { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 22px; }
+  .summary-rows { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+  .summary-row { display: flex; justify-content: space-between; font-size: 13px; }
+  .summary-row .k { color: var(--text3); }
+  .summary-row .v { color: var(--text2); font-weight: 500; }
+  .summary-total-row { display: flex; justify-content: space-between; align-items: baseline; padding-top: 14px; border-top: 1px solid var(--border); }
+  .total-label { font-size: 14px; color: var(--text2); }
+  .total-val { font-size: 22px; font-weight: 700; background: linear-gradient(135deg,#818cf8,#c084fc); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .summary-actions { margin-top: 16px; display: flex; gap: 10px; }
+
+  .empty { text-align: center; padding: 80px 20px; }
+  .empty-icon { font-size: 58px; display: block; margin-bottom: 14px; }
+  .empty h3 { color: var(--text3); font-size: 17px; margin-bottom: 6px; }
+  .empty p { color: var(--border2); font-size: 13px; margin-bottom: 20px; }
+{% endblock %}
+{% block content %}
+<div class="page">
+  <h1 class="page-title">🛒 Savatcha</h1>
+
+  {% if cart_items %}
+  <div class="cart-list">
+    {% for item in cart_items %}
+    <div class="cart-item">
+      <div class="item-thumb">
+        {% if item.product.image %}<img src="{{ item.product.image.url }}" alt="">{% else %}📱{% endif %}
+      </div>
+      <div class="item-info">
+        <div class="item-name">{{ item.product.name }}</div>
+        <div class="item-unit">{{ item.price|floatformat:0 }} so'm / dona</div>
+      </div>
+
+      <div class="item-qty-ctrl">
+        <form method="POST" action="{% url 'update_cart_item' item.id %}" style="display:contents">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="decrease">
+          <button type="submit" class="qty-btn">−</button>
+        </form>
+        <span class="qty-num">{{ item.count }}</span>
+        <form method="POST" action="{% url 'update_cart_item' item.id %}" style="display:contents">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="increase">
+          <button type="submit" class="qty-btn">+</button>
+        </form>
+      </div>
+
+      <div class="item-total">{{ item.item_total_price|floatformat:0 }} so'm</div>
+      <a href="{% url 'remove_from_cart' item.id %}" class="item-remove">🗑</a>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="summary">
+    <div class="summary-rows">
+      <div class="summary-row"><span class="k">Mahsulotlar soni</span><span class="v">{% for i in cart_items %}{{ i.count }}{% if not forloop.last %}+{% endif %}{% endfor %} ta</span></div>
+    </div>
+    <div class="summary-total-row">
+      <span class="total-label">Jami to'lov</span>
+      <span class="total-val">{{ cart.total_order_price|floatformat:0 }} so'm</span>
+    </div>
+    <div class="summary-actions">
+      <a href="{% url 'products' %}" class="btn-secondary" style="flex:1">← Davom etish</a>
+      <a href="{% url 'checkout' %}" class="btn-primary" style="flex:2">Buyurtma berish →</a>
+    </div>
+  </div>
+
+  {% else %}
+  <div class="empty">
+    <span class="empty-icon">🛒</span>
+    <h3>Savatchangiz bo'sh</h3>
+    <p>Hali hech qanday mahsulot qo'shmagansiz</p>
+    <a href="{% url 'products' %}" class="btn-primary">Xarid qilishni boshlash</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Sotuvchi bo'lish — TechShop{% endblock %}
+{% block extra_styles %}
+  .page { max-width: 520px; margin: 0 auto; padding: 48px 20px 80px; }
+  .hero-s { text-align: center; margin-bottom: 28px; }
+  .hero-s h1 { font-size: 26px; font-weight: 700; margin-bottom: 6px; background: linear-gradient(135deg,#818cf8,#c084fc); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .hero-s p { font-size: 14px; color: var(--text3); }
+  .benefits { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 28px; }
+  .benefit { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 14px; text-align: center; }
+  .benefit-icon { font-size: 24px; margin-bottom: 6px; }
+  .benefit-text { font-size: 12px; color: var(--text2); }
+  .form-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 18px; padding: 24px; }
+  .form-title { font-size: 16px; font-weight: 600; margin-bottom: 18px; }
+  .field { margin-bottom: 13px; }
+  .field label { display: block; font-size: 12px; color: var(--text2); margin-bottom: 5px; font-weight: 500; }
+  .field input { width: 100%; background: var(--bg3); border: 1px solid var(--border); color: var(--text); padding: 10px 13px; border-radius: 9px; font-size: 13px; font-family: 'Inter', sans-serif; outline: none; transition: border-color 0.18s; }
+  .field input:focus { border-color: var(--purple); }
+{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="hero-s">
+    <h1>🏪 Sotuvchi bo'lish</h1>
+    <p>Do'koningizni oching va telefon sotig'ini boshlang</p>
+  </div>
+  <div class="benefits">
+    <div class="benefit"><div class="benefit-icon">📦</div><div class="benefit-text">Mahsulot qo'shish</div></div>
+    <div class="benefit"><div class="benefit-icon">📊</div><div class="benefit-text">Buyurtmalar boshqaruvi</div></div>
+    <div class="benefit"><div class="benefit-icon">🚚</div><div class="benefit-text">Yetkazish sozlamalari</div></div>
+    <div class="benefit"><div class="benefit-icon">✓</div><div class="benefit-text">Tasdiqlangan nishon</div></div>
+  </div>
+  <div class="form-card">
+    <div class="form-title">Do'kon ma'lumotlari</div>
+    <form method="POST">
+      {% csrf_token %}
+      <div class="field"><label>Do'kon nomi *</label><input type="text" name="shop_name" placeholder="Masalan: iPhone World" required></div>
+      <div class="field"><label>Telefon raqam *</label><input type="tel" name="phone" placeholder="+998 90 123 45 67" required></div>
+      <div class="field"><label>Manzil / Lokatsiya *</label><input type="text" name="location" placeholder="Toshkent, Chilonzor tumani..." required></div>
+      <div class="field"><label>Yetkazib berish narxi (so'm, 0 = bepul)</label><input type="number" name="delivery_price" placeholder="0" value="0"></div>
+      <button type="submit" class="btn-primary" style="width:100%;margin-top:6px">Do'kon ochish</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

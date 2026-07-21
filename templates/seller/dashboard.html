@@ -1,0 +1,373 @@
+{% extends 'base.html' %}
+{% block title %}{{ seller.shop_name }} — Do'konim{% endblock %}
+{% block nav_seller %}active{% endblock %}
+{% block extra_styles %}
+  .page { max-width: 1100px; margin: 0 auto; padding: 28px 20px 80px; }
+  .dash-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+  .shop-title { font-size: 22px; font-weight: 700; }
+  .shop-title small { font-size: 13px; color: var(--text3); font-weight: 400; display: block; margin-top: 2px; }
+  .verified-badge { display: inline-flex; align-items: center; gap: 4px; background: rgba(99,102,241,0.1); color: #818cf8; border: 1px solid rgba(99,102,241,0.25); padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+
+  .tabs { display: flex; gap: 4px; background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 4px; margin-bottom: 24px; width: fit-content; }
+  .tab { padding: 8px 18px; border-radius: 9px; font-size: 13px; font-weight: 500; cursor: pointer; color: var(--text3); transition: all 0.18s; }
+  .tab.active { background: var(--bg3); color: var(--text); border: 1px solid var(--border2); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* Stats */
+  .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px,1fr)); gap: 12px; margin-bottom: 24px; }
+  .stat { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+  .stat-val { font-size: 24px; font-weight: 700; background: linear-gradient(135deg,#818cf8,#c084fc); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .stat-label { font-size: 12px; color: var(--text3); margin-top: 2px; }
+
+  /* Add product form */
+  .add-form { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; margin-bottom: 24px; }
+  .add-form-title { font-size: 15px; font-weight: 600; margin-bottom: 18px; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+  .add-form-title .arrow { transition: transform 0.2s; }
+  .add-form-title.open .arrow { transform: rotate(180deg); }
+  .add-form-body { display: none; }
+  .add-form-body.open { display: block; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-grid .full { grid-column: 1/-1; }
+  .field { margin-bottom: 0; }
+  .field label { display: block; font-size: 11px; color: var(--text2); margin-bottom: 4px; font-weight: 500; }
+  .field input, .field select, .field textarea {
+    width: 100%; background: var(--bg3); border: 1px solid var(--border); color: var(--text);
+    padding: 9px 12px; border-radius: 8px; font-size: 13px;
+    font-family: 'Inter', sans-serif; outline: none; transition: border-color 0.18s;
+  }
+  .field input:focus, .field select:focus { border-color: var(--purple); }
+  .field select option { background: var(--bg3); }
+  .specs-section { grid-column: 1/-1; margin-top: 4px; }
+  .specs-section-title { font-size: 11px; color: var(--text3); font-weight: 600; margin-bottom: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+  .specs-grid-form { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; }
+
+  /* Products table */
+  .products-table { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .ptable-header { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 80px; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 11px; color: var(--text3); font-weight: 600; text-transform: uppercase; }
+  .ptable-row { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 80px; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); align-items: center; transition: background 0.15s; }
+  .ptable-row:last-child { border-bottom: none; }
+  .ptable-row:hover { background: var(--bg3); }
+  .prow-name { display: flex; align-items: center; gap: 10px; }
+  .prow-thumb { width: 36px; height: 36px; border-radius: 7px; overflow: hidden; background: var(--bg3); display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .prow-thumb img { width:100%; height:100%; object-fit:cover; }
+  .prow-nm { font-size: 13px; font-weight: 500; color: var(--text); }
+  .prow-brand { font-size: 11px; color: var(--text3); }
+  .prow-price { font-size: 13px; font-weight: 600; color: #818cf8; }
+  .prow-stock span { font-size: 11px; }
+  .prow-del form { display: inline; }
+  .del-btn { background: none; border: none; color: var(--text3); cursor: pointer; font-size: 13px; padding: 4px 8px; border-radius: 6px; transition: all 0.15s; }
+  .del-btn:hover { background: rgba(239,68,68,0.1); color: var(--red); }
+
+  /* Orders */
+  .orders-list { display: flex; flex-direction: column; gap: 8px; }
+  .order-item { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .order-id { font-size: 13px; font-weight: 600; }
+  .order-meta { font-size: 12px; color: var(--text3); }
+
+  /* Profile form */
+  .profile-form { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; }
+  .profile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  @media(max-width:640px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .specs-grid-form { grid-template-columns: 1fr 1fr; }
+    .ptable-header, .ptable-row { grid-template-columns: 1fr 80px; }
+    .ptable-header > *:not(:first-child):not(:last-child),
+    .ptable-row > *:not(:first-child):not(:last-child) { display: none; }
+    .profile-grid { grid-template-columns: 1fr; }
+  }
+{% endblock %}
+
+{% block content %}
+<div class="page">
+  <div class="dash-header">
+    <div>
+      <div class="shop-title">
+        🏪 {{ seller.shop_name }}
+        <small>{{ seller.location }}</small>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      {% if seller.is_verified %}<span class="verified-badge">✓ Tasdiqlangan</span>{% endif %}
+      <span style="font-size:12px;color:var(--text3)">📞 {{ seller.phone }}</span>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat"><div class="stat-val">{{ products|length }}</div><div class="stat-label">Mahsulotlar</div></div>
+    <div class="stat"><div class="stat-val">{{ orders|length }}</div><div class="stat-label">Buyurtmalar</div></div>
+    <div class="stat"><div class="stat-val">{% if seller.delivery_price == 0 %}Bepul{% else %}{{ seller.delivery_price|floatformat:0 }}{% endif %}</div><div class="stat-label">Yetkazish narxi</div></div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('products', this)">📦 Mahsulotlar</div>
+    <div class="tab" onclick="switchTab('orders', this)">📋 Buyurtmalar</div>
+    <div class="tab" onclick="switchTab('premium', this)">⭐ Premium</div>
+    <div class="tab" onclick="switchTab('profile', this)">⚙️ Profil</div>
+  </div>
+
+  <!-- TAB: PRODUCTS -->
+  <div class="tab-content active" id="tab-products">
+
+    <!-- ADD PRODUCT FORM -->
+    <div class="add-form">
+      <div class="add-form-title" onclick="toggleAddForm(this)">
+        <span>+ Yangi mahsulot qo'shish</span>
+        <span class="arrow">▾</span>
+      </div>
+      <div class="add-form-body">
+        <form method="POST" enctype="multipart/form-data">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="add_product">
+          <div class="form-grid">
+            <div class="field full"><label>Mahsulot nomi *</label><input type="text" name="name" placeholder="iPhone 15 Pro Max" required></div>
+            <div class="field"><label>Brend</label><input type="text" name="brand" placeholder="Apple"></div>
+            <div class="field"><label>Model nomi</label><input type="text" name="model_name" placeholder="15 Pro Max"></div>
+            <div class="field"><label>Narx (so'm) *</label><input type="number" name="price" placeholder="12000000" required></div>
+            <div class="field"><label>Eski narx (chegirma uchun)</label><input type="number" name="old_price" placeholder="15000000"></div>
+            <div class="field">
+              <label>Holati</label>
+              <select name="condition">
+                <option value="new">Yangi</option>
+                <option value="like_new">Yangiday</option>
+                <option value="good">Yaxshi holda</option>
+                <option value="acceptable">Qoniqarli</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Kategoriya</label>
+              <select name="category">
+                <option value="">Tanlang</option>
+                {% for cat in categories %}<option value="{{ cat.id }}">{{ cat.name }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="field full"><label>Tavsif</label><textarea name="description" placeholder="Mahsulot haqida batafsil..." style="height:60px;resize:vertical"></textarea></div>
+            <div class="field full"><label>Rasm</label><input type="file" name="image" accept="image/*"></div>
+
+            <div class="specs-section">
+              <div class="specs-section-title">⚙️ Texnik xususiyatlar</div>
+              <div class="specs-grid-form">
+                <div class="field"><label>Xotira</label><input type="text" name="storage" placeholder="256GB"></div>
+                <div class="field"><label>RAM</label><input type="text" name="ram" placeholder="8GB"></div>
+                <div class="field"><label>Rang</label><input type="text" name="color" placeholder="Qora"></div>
+                <div class="field"><label>Batareya</label><input type="text" name="battery" placeholder="4000 mAh"></div>
+                <div class="field"><label>Ekran</label><input type="text" name="screen_size" placeholder='6.1"'></div>
+                <div class="field"><label>Kamera</label><input type="text" name="camera" placeholder="48MP + 12MP"></div>
+                <div class="field"><label>OS</label><input type="text" name="os" placeholder="iOS 17"></div>
+                <div class="field"><label>SIM</label><input type="text" name="sim" placeholder="2 SIM"></div>
+              </div>
+            </div>
+
+            <div class="field" style="display:flex;align-items:center;gap:8px">
+              <input type="checkbox" name="in_stock" id="in_stock" checked style="width:auto">
+              <label for="in_stock" style="margin:0;font-size:13px;color:var(--text2)">Omborda bor</label>
+            </div>
+          </div>
+          <div style="margin-top:16px">
+            <button type="submit" class="btn-primary">Qo'shish</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- PRODUCTS TABLE -->
+    {% if products %}
+    <div class="products-table">
+      <div class="ptable-header">
+        <span>Mahsulot</span><span>Narx</span><span>Holati</span><span>Mavjudlik</span><span></span>
+      </div>
+      {% for p in products %}
+      <div class="ptable-row">
+        <div class="prow-name">
+          <div class="prow-thumb">{% if p.image %}<img src="{{ p.image.url }}" alt="">{% else %}📱{% endif %}</div>
+          <div><div class="prow-nm">{{ p.name }}</div><div class="prow-brand">{{ p.brand|default:'' }} {{ p.model_name|default:'' }}</div></div>
+        </div>
+        <div class="prow-price">{{ p.price|floatformat:0 }} so'm</div>
+        <div><span class="badge badge-{% if p.condition == 'new' %}green{% elif p.condition == 'like_new' %}purple{% else %}orange{% endif %}">{{ p.get_condition_display }}</span></div>
+        <div class="prow-stock"><span style="color:{% if p.in_stock %}var(--green){% else %}var(--red){% endif %}">{% if p.in_stock %}● Bor{% else %}● Yo'q{% endif %}</span></div>
+        <div class="prow-del">
+          <form method="POST" onsubmit="return confirm('O\'chirishni tasdiqlaysizmi?')">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="delete_product">
+            <input type="hidden" name="product_id" value="{{ p.id }}">
+            <button type="submit" class="del-btn">🗑</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:40px;color:var(--text3)">
+      <div style="font-size:40px;margin-bottom:10px">📦</div>
+      <p>Hali mahsulot qo'shilmagan</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- TAB: ORDERS -->
+  <div class="tab-content" id="tab-orders">
+    {% if orders %}
+    <div class="orders-list">
+      {% for o in orders %}
+      <div class="order-item">
+        <div>
+          <div class="order-id">#{{ o.id }} — {{ o.user.username }}</div>
+          <div class="order-meta">{{ o.created_at|date:"d.m.Y H:i" }} • {{ o.get_payment_method_display }}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span class="badge {% if o.is_status == 'delivered' %}badge-green{% elif o.is_status == 'cancelled' %}badge-red{% else %}badge-orange{% endif %}">{{ o.get_is_status_display }}</span>
+          <span style="font-size:14px;font-weight:700;color:#818cf8">{{ o.total_order_price|floatformat:0 }} so'm</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:40px;color:var(--text3)">
+      <div style="font-size:40px;margin-bottom:10px">📋</div>
+      <p>Hali buyurtma yo'q</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- TAB: PREMIUM -->
+  <div class="tab-content" id="tab-premium">
+    <!-- Current Plan -->
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:20px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <div>
+          <div style="font-size:13px;color:var(--text3);margin-bottom:4px">Joriy tarif</div>
+          <div style="font-size:20px;font-weight:700">{% if seller.is_premium %}{% if seller.premium_plan == "basic" %}⭐ Basic{% elif seller.premium_plan == "pro" %}🚀 Pro{% elif seller.premium_plan == "vip" %}👑 VIP{% endif %}{% else %}🆓 Bepul{% endif %}</div>
+        </div>
+        {% if seller.is_premium %}
+        <div style="text-align:right">
+          <div style="font-size:12px;color:var(--text3)">Muddati</div>
+          <div style="font-size:14px;font-weight:600;color:var(--green)">{{ seller.premium_days_left }} kun qoldi</div>
+        </div>
+        {% endif %}
+      </div>
+      {% if seller.is_premium %}
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        {% if seller.premium_plan == "basic" or seller.premium_plan == "pro" or seller.premium_plan == "vip" %}
+        <span class="badge badge-green">✓ Kategoriyada top</span>
+        {% endif %}
+        {% if seller.premium_plan == "pro" or seller.premium_plan == "vip" %}
+        <span class="badge badge-purple">✓ Barcha sahifada top</span>
+        {% endif %}
+        {% if seller.premium_plan == "vip" %}
+        <span class="badge badge-orange">✓ Reklama banneri</span>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Plans -->
+    <div style="font-size:14px;font-weight:600;margin-bottom:14px">Tariflar</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:24px">
+      <!-- Basic -->
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:18px">
+        <div style="font-size:18px;margin-bottom:6px">⭐ Basic</div>
+        <div style="font-size:22px;font-weight:700;color:#818cf8;margin-bottom:8px">49 000 <span style="font-size:13px;font-weight:400;color:var(--text3)">so'm/oy</span></div>
+        <ul style="font-size:12px;color:var(--text2);list-style:none;display:flex;flex-direction:column;gap:4px;margin-bottom:14px">
+          <li>✓ Kategoriyada top joylashuv</li>
+          <li>✓ Tasdiqlangan nishon</li>
+          <li>✓ Oyiga 5 ta reklama</li>
+        </ul>
+        <form method="POST">{% csrf_token %}<input type="hidden" name="action" value="buy_premium"><input type="hidden" name="plan_id" value="1"><button type="submit" class="btn-primary" style="width:100%;padding:9px;font-size:12px">Sotib olish</button></form>
+      </div>
+
+      <!-- Pro -->
+      <div style="background:var(--bg2);border:2px solid var(--purple);border-radius:var(--radius);padding:18px;position:relative">
+        <div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--purple);color:#fff;font-size:10px;font-weight:700;padding:3px 12px;border-radius:20px">MASHHUR</div>
+        <div style="font-size:18px;margin-bottom:6px">🚀 Pro</div>
+        <div style="font-size:22px;font-weight:700;color:#818cf8;margin-bottom:8px">99 000 <span style="font-size:13px;font-weight:400;color:var(--text3)">so'm/oy</span></div>
+        <ul style="font-size:12px;color:var(--text2);list-style:none;display:flex;flex-direction:column;gap:4px;margin-bottom:14px">
+          <li>✓ Basic ning hammasi</li>
+          <li>✓ Barcha sahifada top</li>
+          <li>✓ Oyiga 20 ta reklama</li>
+          <li>✓ Statistika panel</li>
+        </ul>
+        <form method="POST">{% csrf_token %}<input type="hidden" name="action" value="buy_premium"><input type="hidden" name="plan_id" value="2"><button type="submit" class="btn-primary" style="width:100%;padding:9px;font-size:12px">Sotib olish</button></form>
+      </div>
+
+      <!-- VIP -->
+      <div style="background:linear-gradient(135deg,rgba(245,158,11,0.08),rgba(99,102,241,0.08));border:1px solid rgba(245,158,11,0.3);border-radius:var(--radius);padding:18px">
+        <div style="font-size:18px;margin-bottom:6px">👑 VIP</div>
+        <div style="font-size:22px;font-weight:700;color:#f59e0b;margin-bottom:8px">199 000 <span style="font-size:13px;font-weight:400;color:var(--text3)">so'm/oy</span></div>
+        <ul style="font-size:12px;color:var(--text2);list-style:none;display:flex;flex-direction:column;gap:4px;margin-bottom:14px">
+          <li>✓ Pro ning hammasi</li>
+          <li>✓ Bosh sahifada banner</li>
+          <li>✓ Cheksiz reklama</li>
+          <li>✓ Shaxsiy menejer</li>
+        </ul>
+        <form method="POST">{% csrf_token %}<input type="hidden" name="action" value="buy_premium"><input type="hidden" name="plan_id" value="3"><button type="submit" class="btn-primary" style="width:100%;padding:9px;font-size:12px;background:linear-gradient(135deg,#f59e0b,#ef4444)">Sotib olish</button></form>
+      </div>
+    </div>
+
+    <!-- Mahsulot boost -->
+    <div style="font-size:14px;font-weight:600;margin-bottom:14px">📢 Mahsulotni reklamaga qo'yish</div>
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:18px">
+      <p style="font-size:13px;color:var(--text2);margin-bottom:14px">Mahsulotingizni barcha sahifada tepada ko'rsatish uchun reklamaga qo'ying</p>
+      <form method="POST" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="boost_product">
+        <div>
+          <label style="font-size:11px;color:var(--text3);display:block;margin-bottom:4px">Mahsulot</label>
+          <select name="product_id" style="background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:8px;font-family:Inter,sans-serif;font-size:13px;outline:none;min-width:180px">
+            {% for p in products %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div>
+          <label style="font-size:11px;color:var(--text3);display:block;margin-bottom:4px">Muddat</label>
+          <select name="days" style="background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:8px;font-family:Inter,sans-serif;font-size:13px;outline:none">
+            <option value="3">3 kun</option>
+            <option value="7" selected>7 kun</option>
+            <option value="14">14 kun</option>
+            <option value="30">30 kun</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-primary" style="padding:9px 18px;font-size:13px">Reklamaga qo'yish</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TAB: PROFILE -->
+  <div class="tab-content" id="tab-profile">
+    <div class="profile-form">
+      <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="update_profile">
+        <div class="profile-grid">
+          <div class="field"><label>Do'kon nomi</label><input type="text" name="shop_name" value="{{ seller.shop_name }}"></div>
+          <div class="field"><label>Telefon raqam</label><input type="tel" name="phone" value="{{ seller.phone }}"></div>
+          <div class="field" style="grid-column:1/-1"><label>Manzil / Lokatsiya</label><input type="text" name="location" value="{{ seller.location }}"></div>
+          <div class="field"><label>Yetkazish narxi (so'm, 0=bepul)</label><input type="number" name="delivery_price" value="{{ seller.delivery_price }}"></div>
+          <div class="field"><label>Bepul yetkazish summadan</label><input type="number" name="free_delivery_from" value="{{ seller.free_delivery_from|default:'' }}" placeholder="Ixtiyoriy"></div>
+          <div class="field" style="grid-column:1/-1"><label>Yetkazish ma'lumoti</label><textarea name="delivery_info" style="height:65px;resize:vertical">{{ seller.delivery_info|default:'' }}</textarea></div>
+          <div class="field" style="grid-column:1/-1"><label>Logo</label><input type="file" name="logo" accept="image/*"></div>
+        </div>
+        <div style="margin-top:16px"><button type="submit" class="btn-primary">Saqlash</button></div>
+      </form>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function switchTab(id, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-' + id).classList.add('active');
+}
+function toggleAddForm(el) {
+  el.classList.toggle('open');
+  el.nextElementSibling.classList.toggle('open');
+}
+</script>
+{% endblock %}
+{% comment %}Premium tab qo'shish uchun tabs qismiga qo'shamiz{% endcomment %}

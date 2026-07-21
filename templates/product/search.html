@@ -1,0 +1,298 @@
+{% extends 'base.html' %}
+{% block title %}{% if q %}"{{ q }}" — {% endif %}Qidiruv — TechShop{% endblock %}
+{% block search_val %}{{ q }}{% endblock %}
+
+{% block extra_styles %}
+  .search-page { max-width: 1100px; margin: 0 auto; padding: 28px 20px 80px; }
+
+
+
+  /* CHIPS */
+  .chips-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .chip { background:var(--bg2); border:1px solid var(--border); color:var(--text2); font-size:12px; padding:5px 13px; border-radius:20px; text-decoration:none; transition:all 0.18s; }
+  .chip:hover { border-color:var(--purple); color:#818cf8; }
+
+  .section-title { font-size:14px; font-weight:600; color:var(--text2); margin-bottom:14px; display:flex; align-items:center; gap:8px; }
+  .section-title .cnt { color:var(--text3); font-weight:400; font-size:12px; }
+  .results-count { font-size:13px; color:var(--text3); margin-bottom:14px; }
+
+
+
+  /* GRID */
+  .products-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:14px; }
+
+  /* CARD */
+  .card { background:var(--bg2); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; cursor:pointer; transition:transform 0.2s, border-color 0.2s, box-shadow 0.2s; }
+  .card:hover { transform:translateY(-3px); border-color:rgba(99,102,241,0.5); box-shadow:0 6px 24px rgba(99,102,241,0.1); }
+  .card-img { position:relative; width:100%; height:175px; overflow:hidden; background:var(--bg3); }
+  .card-img img { width:100%; height:100%; object-fit:cover; transition:transform 0.3s; }
+  .card:hover .card-img img { transform:scale(1.04); }
+  .card-img-empty { width:100%; height:175px; display:flex; align-items:center; justify-content:center; font-size:44px; background:linear-gradient(135deg,var(--bg3),#151722); }
+  .card-badges { position:absolute; top:8px; left:8px; display:flex; gap:4px; flex-wrap:wrap; }
+  .discount-badge { position:absolute; top:8px; right:8px; background:#ef4444; color:#fff; font-size:10px; font-weight:700; padding:2px 7px; border-radius:6px; }
+  .card-body { padding:10px 12px 6px; }
+  .card-name { font-size:13px; font-weight:600; color:var(--text); margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .card-specs { font-size:11px; color:var(--text3); }
+  .card-footer { display:flex; align-items:center; justify-content:space-between; padding:6px 12px 12px; }
+  .card-price { font-size:15px; font-weight:700; background:linear-gradient(135deg,#818cf8,#c084fc); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .card-old-price { font-size:11px; color:var(--text3); text-decoration:line-through; }
+  .sold-badge { font-size:11px; color:var(--green); }
+
+  /* TOP SOLD */
+  .top-sold-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:10px; }
+  .top-sold-item { background:var(--bg2); border:1px solid var(--border); border-radius:12px; padding:12px; display:flex; align-items:center; gap:10px; cursor:pointer; transition:all 0.18s; text-decoration:none; }
+  .top-sold-item:hover { border-color:var(--purple); }
+  .tsi-thumb { width:40px; height:40px; border-radius:8px; overflow:hidden; background:var(--bg3); display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+  .tsi-thumb img { width:100%; height:100%; object-fit:cover; }
+  .tsi-name { font-size:12px; font-weight:600; color:var(--text); margin-bottom:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:110px; }
+  .tsi-sold { font-size:11px; color:var(--green); }
+
+  /* EMPTY */
+  .empty { text-align:center; padding:60px 20px; }
+  .empty-icon { font-size:52px; display:block; margin-bottom:12px; }
+  .empty h3 { color:var(--text3); font-size:16px; margin-bottom:5px; }
+  .empty p { color:var(--border2); font-size:13px; }
+
+  /* MODAL */
+  .modal-backdrop { display:none; position:fixed; inset:0; z-index:999; background:rgba(0,0,0,0.8); backdrop-filter:blur(8px); align-items:center; justify-content:center; padding:16px; }
+  .modal-backdrop.open { display:flex; }
+  .modal { background:var(--bg2); border:1px solid var(--border2); border-radius:18px; width:100%; max-width:740px; max-height:92vh; overflow-y:auto; animation:mIn 0.22s ease; }
+  @keyframes mIn { from{opacity:0;transform:scale(0.95) translateY(12px)} to{opacity:1;transform:scale(1) translateY(0)} }
+  .modal-top { display:grid; grid-template-columns:1fr 1fr; position:relative; }
+  .modal-close { position:absolute; top:12px; right:12px; z-index:10; width:32px; height:32px; border-radius:50%; background:rgba(0,0,0,0.5); border:1px solid var(--border2); color:var(--text2); cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:16px; transition:all 0.18s; }
+  .modal-close:hover { background:var(--red); border-color:var(--red); color:#fff; }
+  .modal-img-box { height:300px; border-radius:18px 0 0 0; overflow:hidden; background:var(--bg3); display:flex; align-items:center; justify-content:center; font-size:70px; }
+  .modal-img-box img { width:100%; height:100%; object-fit:cover; }
+  .modal-info { padding:20px; overflow-y:auto; max-height:300px; }
+  .modal-cat { font-size:11px; color:var(--purple); font-weight:600; margin-bottom:6px; }
+  .modal-name { font-size:19px; font-weight:700; color:#f1f5f9; margin-bottom:4px; }
+  .modal-brand { font-size:12px; color:var(--text3); margin-bottom:10px; }
+  .modal-rating { display:flex; align-items:center; gap:6px; margin-bottom:10px; }
+  .modal-rating .score { font-size:20px; font-weight:700; color:#f59e0b; }
+  .modal-price-row { display:flex; align-items:baseline; gap:8px; margin-bottom:10px; }
+  .modal-price { font-size:24px; font-weight:700; background:linear-gradient(135deg,#818cf8,#c084fc); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .modal-old-price { font-size:14px; color:var(--text3); text-decoration:line-through; }
+  .specs-grid { display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-bottom:12px; }
+  .spec-item { background:var(--bg3); border:1px solid var(--border); border-radius:8px; padding:6px 9px; }
+  .spec-k { font-size:10px; color:var(--text3); }
+  .spec-v { font-size:12px; color:var(--text); font-weight:500; }
+  .modal-desc { font-size:13px; color:var(--text2); line-height:1.65; margin-bottom:12px; }
+  .modal-seller { background:var(--bg3); border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:12px; }
+  .seller-shop { font-size:13px; font-weight:600; color:var(--text); }
+  .seller-meta { display:flex; flex-wrap:wrap; gap:8px; font-size:11px; color:var(--text3); margin-top:4px; }
+  .modal-actions { display:flex; gap:8px; }
+  .modal-bottom { border-top:1px solid var(--border); padding:16px 20px; }
+  .mb-title { font-size:14px; font-weight:600; margin-bottom:12px; }
+  .review-form { background:var(--bg3); border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:14px; }
+  .star-select { display:flex; gap:4px; margin-bottom:8px; }
+  .star-btn { font-size:20px; cursor:pointer; color:var(--border2); background:none; border:none; padding:0; transition:color 0.1s; }
+  .star-btn.on { color:#f59e0b; }
+  .review-inputs { display:flex; gap:8px; }
+  .review-inputs textarea { flex:1; background:var(--bg); border:1px solid var(--border); color:var(--text); padding:8px 10px; border-radius:8px; font-size:12px; font-family:'Inter',sans-serif; resize:none; height:50px; outline:none; }
+  .review-inputs textarea:focus { border-color:var(--purple); }
+  .review-submit { background:var(--purple); border:none; color:#fff; padding:8px 14px; border-radius:8px; font-size:12px; cursor:pointer; font-family:'Inter',sans-serif; }
+  .review-item { display:flex; gap:10px; margin-bottom:12px; }
+  .rev-avatar { width:30px; height:30px; border-radius:50%; background:linear-gradient(135deg,var(--purple),var(--purple2)); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:#fff; flex-shrink:0; }
+  .rev-author { font-size:12px; font-weight:600; color:var(--text); }
+  .rev-score { font-size:11px; color:#f59e0b; font-weight:700; margin-left:6px; }
+  .rev-text { font-size:12px; color:var(--text2); margin-top:2px; }
+  .no-reviews { font-size:12px; color:var(--text3); }
+
+  @media(max-width:600px) {
+    .modal-top { grid-template-columns:1fr; }
+    .modal-img-box { height:200px; border-radius:18px 18px 0 0; }
+    .specs-grid { grid-template-columns:1fr; }
+  }
+{% endblock %}
+
+{% block content %}
+<div class="search-page">
+
+  <!-- SARLAVHA -->
+  <div style="margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+    {% if q %}
+    <h2 style="font-size:18px;font-weight:700;color:var(--text)">
+      🔍 "<span style="color:#818cf8">{{ q }}</span>"
+      <span style="font-size:13px;font-weight:400;color:var(--text3)">— {{ products|length }} ta natija</span>
+    </h2>
+    {% else %}
+    <h2 style="font-size:18px;font-weight:700;color:var(--text)">📱 Qidiruv</h2>
+    {% endif %}
+  </div>
+
+  {% if q %}
+    <!-- NATIJALAR -->
+    <div class="results-count">"<strong>{{ q }}</strong>" — {{ products|length }} ta natija</div>
+
+
+
+    {% if products %}
+    <div class="products-grid">
+      {% for p in products %}
+      <div class="card" onclick="openModal({{ p.id }})">
+        <div class="card-img">
+          {% if p.image %}<img src="{{ p.image.url }}" alt="">{% else %}<div class="card-img-empty">📱</div>{% endif %}
+          <div class="card-badges">
+            {% if p.condition == 'new' %}<span class="badge badge-green">Yangi</span>{% endif %}
+            {% if p.is_ad_active %}<span class="badge badge-orange">📢 Top</span>{% endif %}
+          </div>
+          {% if p.discount_percent %}<span class="discount-badge">-{{ p.discount_percent }}%</span>{% endif %}
+        </div>
+        <div class="card-body">
+          <div class="card-name">{{ p.name }}</div>
+          <div class="card-specs">{% if p.brand %}{{ p.brand }}{% endif %}{% if p.storage %} • {{ p.storage }}{% endif %}</div>
+        </div>
+        <div class="card-footer">
+          <div>
+            <div class="card-price">{{ p.price|floatformat:0 }} so'm</div>
+            {% if p.old_price %}<div class="card-old-price">{{ p.old_price|floatformat:0 }} so'm</div>{% endif %}
+          </div>
+          {% if p.sold_count %}<span class="sold-badge">✓ {{ p.sold_count }} sotilgan</span>{% endif %}
+        </div>
+        <div id="md-{{ p.id }}" style="display:none"
+          data-id="{{ p.id }}" data-name="{{ p.name }}" data-brand="{{ p.brand|default:'' }}"
+          data-model="{{ p.model_name|default:'' }}" data-price="{{ p.price|floatformat:0 }}"
+          data-old-price="{{ p.old_price|floatformat:0|default:'' }}" data-condition="{{ p.condition }}"
+          data-condition-label="{{ p.get_condition_display }}" data-category="{{ p.category.name|default:'' }}"
+          data-storage="{{ p.storage|default:'' }}" data-ram="{{ p.ram|default:'' }}"
+          data-color="{{ p.color|default:'' }}" data-battery="{{ p.battery|default:'' }}"
+          data-screen="{{ p.screen_size|default:'' }}" data-camera="{{ p.camera|default:'' }}"
+          data-os="{{ p.os|default:'' }}" data-sim="{{ p.sim|default:'' }}"
+          data-desc="{{ p.description|default:'' }}" data-in-stock="{{ p.in_stock }}"
+          data-image="{% if p.image %}{{ p.image.url }}{% endif %}"
+          data-cart-url="{% url 'add_to_cart' p.pk %}"
+          data-avg-rating="{{ p.avg_rating|default:'' }}" data-review-count="{{ p.review_count }}"
+          data-seller-name="{{ p.seller.shop_name|default:'' }}"
+          data-seller-phone="{{ p.seller.phone|default:'' }}"
+          data-seller-location="{{ p.seller.location|default:'' }}"
+          data-seller-verified="{{ p.seller.is_verified|default:'' }}"
+          data-seller-delivery="{{ p.seller.delivery_price|default:'' }}"
+          data-reviews='[{% for r in p.reviews.all|slice:":5" %}{"author":"{{ r.author.username }}","rating":{{ r.rating }},"comment":"{{ r.comment|escapejs }}"}{% if not forloop.last %},{% endif %}{% endfor %}]'>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty">
+      <span class="empty-icon">🔍</span>
+      <h3>"{{ q }}" topilmadi</h3>
+      <p>Boshqa kalit so'z bilan qidirib ko'ring</p>
+    </div>
+    {% endif %}
+
+  {% else %}
+    <!-- KO'P SOTILGAN -->
+    {% if top_sold %}
+    <div style="margin-bottom:32px">
+      <div class="section-title">🔥 Ko'p sotilgan <span class="cnt">{{ top_sold|length }} ta</span></div>
+      <div class="top-sold-grid">
+        {% for p in top_sold %}
+        <a href="{% url 'search' %}?q={{ p.name }}" class="top-sold-item">
+          <div class="tsi-thumb">{% if p.image %}<img src="{{ p.image.url }}" alt="">{% else %}📱{% endif %}</div>
+          <div>
+            <div class="tsi-name">{{ p.name }}</div>
+            <div class="tsi-sold">✓ {{ p.sold_count }} sotilgan</div>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- MASHHUR QIDIRUVLAR -->
+    {% if popular_searches %}
+    <div class="section-title">🔎 Mashhur qidiruvlar</div>
+    <div class="chips-row" style="margin-bottom:28px">
+      {% for s in popular_searches %}
+        <a href="{% url 'search' %}?q={{ s.query }}" class="chip">{{ s.query }} <span style="color:var(--text3)">({{ s.c }})</span></a>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endif %}
+</div>
+
+<!-- MODAL -->
+<div class="modal-backdrop" id="modal-backdrop" onclick="closeBg(event)">
+  <div class="modal" id="modal-box">
+    <div class="modal-top">
+      <div class="modal-img-box" id="m-img">📱</div>
+      <div class="modal-info">
+        <div class="modal-close" onclick="closeModal()">✕</div>
+        <div class="modal-cat" id="m-cat"></div>
+        <div class="modal-name" id="m-name"></div>
+        <div class="modal-brand" id="m-brand"></div>
+        <div class="modal-rating" id="m-rating"></div>
+        <div class="modal-price-row" id="m-price-row"></div>
+        <div id="m-condition"></div>
+        <div class="specs-grid" id="m-specs"></div>
+        <div class="modal-desc" id="m-desc"></div>
+        <div class="modal-seller" id="m-seller" style="display:none"></div>
+        <div class="modal-actions" id="m-actions"></div>
+      </div>
+    </div>
+    <div class="modal-bottom">
+      <div class="mb-title">⭐ Baholar</div>
+      <div id="m-review-form"></div>
+      <div id="m-reviews"></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+var isAuth={{ user.is_authenticated|yesno:"true,false" }};
+var loginUrl="{% url 'login' %}";
+var reviewUrlTemplate="{% url 'add_review' 999999 %}"; function buildReviewUrl(pid){return reviewUrlTemplate.replace('999999', pid);}
+var csrfToken="{{ csrf_token }}";
+var condMap={'new':['badge-green','Yangi'],'like_new':['badge-purple','Yangiday'],'good':['badge-orange','Yaxshi'],'acceptable':['badge-red','Qoniqarli']};
+
+function openModal(pid){
+  var d=document.getElementById('md-'+pid); if(!d)return;
+  document.getElementById('m-img').innerHTML=d.dataset.image?'<img src="'+d.dataset.image+'">':'📱';
+  document.getElementById('m-cat').textContent=d.dataset.category;
+  document.getElementById('m-name').textContent=d.dataset.name;
+  document.getElementById('m-brand').textContent=[d.dataset.brand,d.dataset.model].filter(Boolean).join(' · ');
+  document.getElementById('m-desc').textContent=d.dataset.desc;
+  var rEl=document.getElementById('m-rating');
+  rEl.innerHTML=d.dataset.avgRating?'<span class="score">'+d.dataset.avgRating+'</span><span style="font-size:13px;color:var(--text3)">/10 ('+d.dataset.reviewCount+' baho)</span>':'<span style="font-size:11px;color:var(--text3)">Baho yo\'q</span>';
+  var ph='<span class="modal-price">'+d.dataset.price+' so\'m</span>';
+  if(d.dataset.oldPrice)ph+='<span class="modal-old-price">'+d.dataset.oldPrice+' so\'m</span>';
+  document.getElementById('m-price-row').innerHTML=ph;
+  var cond=condMap[d.dataset.condition]||['badge-purple',d.dataset.conditionLabel];
+  document.getElementById('m-condition').innerHTML='<span class="badge '+cond[0]+'" style="margin-bottom:10px">'+cond[1]+'</span>';
+  var sp=[['💾',d.dataset.storage],['🧠',d.dataset.ram],['🎨',d.dataset.color],['🔋',d.dataset.battery],['📺',d.dataset.screen],['📷',d.dataset.camera],['⚙️',d.dataset.os],['📶',d.dataset.sim]].filter(s=>s[1]);
+  document.getElementById('m-specs').innerHTML=sp.map(s=>'<div class="spec-item"><div class="spec-k">'+s[0]+'</div><div class="spec-v">'+s[1]+'</div></div>').join('');
+  var sel=document.getElementById('m-seller');
+  if(d.dataset.sellerName){
+    sel.style.display='block';
+    var del=d.dataset.sellerDelivery=='0'||!d.dataset.sellerDelivery?'🚚 Bepul':'🚚 '+parseInt(d.dataset.sellerDelivery).toLocaleString()+' so\'m';
+    sel.innerHTML='<div class="seller-shop">'+d.dataset.sellerName+(d.dataset.sellerVerified==='True'?' <span style="color:var(--purple)">✓</span>':'')+'</div><div class="seller-meta">'+(d.dataset.sellerPhone?'<span>📞 '+d.dataset.sellerPhone+'</span>':'')+(d.dataset.sellerLocation?'<span>📍 '+d.dataset.sellerLocation+'</span>':'')+'<span>'+del+'</span></div>';
+  } else sel.style.display='none';
+  var ac=document.getElementById('m-actions');
+  if(d.dataset.inStock!=='True') ac.innerHTML='<span style="color:var(--red);font-size:13px;font-weight:600">❌ Tugagan</span>';
+  else if(isAuth) ac.innerHTML='<a href="'+d.dataset.cartUrl+'" class="btn-primary" style="flex:1">🛒 Savatga</a>';
+  else ac.innerHTML='<a href="'+loginUrl+'" class="btn-secondary" style="flex:1">Sotib olish uchun kiring</a>';
+  var rf=document.getElementById('m-review-form');
+  if(isAuth){
+    rf.innerHTML='<div class="review-form"><div style="font-size:12px;color:var(--text2);font-weight:600;margin-bottom:8px">Baho bering</div><div class="star-select" id="ss-'+pid+'"></div><form method="POST" action="'+buildReviewUrl(pid)+'"><input type="hidden" name="csrfmiddlewaretoken" value="'+csrfToken+'"><input type="hidden" name="rating" id="ri-'+pid+'" value="5"><div class="review-inputs"><textarea name="comment" placeholder="Izoh..." required></textarea><button type="submit" class="review-submit">Yuborish</button></div></form></div>';
+    initStars(pid);
+  } else rf.innerHTML='<a href="'+loginUrl+'" style="font-size:12px;color:var(--purple);display:block;margin-bottom:10px">Baho berish uchun kiring →</a>';
+  var rv=document.getElementById('m-reviews');
+  var reviews=JSON.parse(d.dataset.reviews||'[]');
+  rv.innerHTML=reviews.length?reviews.map(r=>'<div class="review-item"><div class="rev-avatar">'+r.author[0].toUpperCase()+'</div><div><div style="display:flex;align-items:center"><span class="rev-author">'+r.author+'</span><span class="rev-score">★ '+r.rating+'/10</span></div><div class="rev-text">'+r.comment+'</div></div></div>').join(''):'<p class="no-reviews">Hali baho yo\'q</p>';
+  document.getElementById('modal-backdrop').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function initStars(pid){
+  var c=document.getElementById('ss-'+pid);if(!c)return;
+  c.innerHTML=Array.from({length:10},(_,i)=>'<button type="button" class="star-btn" onclick="setRating('+pid+','+(i+1)+')">★</button>').join('');
+  updateStars(pid,5);
+}
+function setRating(pid,v){var i=document.getElementById('ri-'+pid);if(i)i.value=v;updateStars(pid,v);}
+function updateStars(pid,v){document.querySelectorAll('#ss-'+pid+' .star-btn').forEach((b,i)=>b.classList.toggle('on',i<v));}
+function closeModal(){document.getElementById('modal-backdrop').classList.remove('open');document.body.style.overflow='';}
+function closeBg(e){if(e.target===document.getElementById('modal-backdrop'))closeModal();}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+</script>
+{% endblock %}

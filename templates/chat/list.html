@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Xabarlar — TechShop{% endblock %}
+{% block extra_styles %}
+.pg{max-width:640px;margin:0 auto;padding:28px 20px 80px}
+.page-title{font-size:22px;font-weight:700;margin-bottom:20px}
+.chat-item{display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--bg2);border:1px solid var(--border);border-radius:14px;text-decoration:none;transition:all 0.18s;margin-bottom:8px}
+.chat-item:hover{border-color:var(--purple)}
+.chat-av{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--purple2));display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#fff;flex-shrink:0}
+{% endblock %}
+{% block content %}
+<div class="pg">
+  <h1 class="page-title">💬 Xabarlar</h1>
+  {% for room in rooms %}
+  <a href="{% url 'chat_room' room.id %}" class="chat-item">
+    <div class="chat-av">{{ room.seller.shop_name|first|upper }}</div>
+    <div>
+      <div style="font-size:14px;font-weight:600;color:var(--text)">{{ room.seller.shop_name }}</div>
+      {% if room.product %}<div style="font-size:12px;color:var(--text3)">{{ room.product.name }}</div>{% endif %}
+    </div>
+  </a>
+  {% empty %}
+  <div style="text-align:center;padding:64px 20px;color:var(--text3)">
+    <div style="font-size:40px;margin-bottom:10px">💬</div>
+    <p>Hali xabar yo'q</p>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

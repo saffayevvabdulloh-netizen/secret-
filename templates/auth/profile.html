@@ -1,0 +1,354 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Profil — TechShop{% endblock %}
+
+{% block extra_styles %}
+.pg { max-width: 520px; margin: 0 auto; padding: 28px 20px 80px; }
+
+/* HEADER */
+.ph { background:var(--bg2); border:1px solid var(--border); border-radius:20px; padding:24px; text-align:center; margin-bottom:12px; }
+.ph-av { position:relative; display:inline-block; margin-bottom:12px; cursor:pointer; }
+.ph-av-img { width:80px; height:80px; border-radius:50%; background:linear-gradient(135deg,var(--purple),var(--purple2)); display:flex; align-items:center; justify-content:center; font-size:28px; font-weight:700; color:#fff; border:3px solid var(--border2); overflow:hidden; margin:0 auto; }
+.ph-av-img img { width:100%; height:100%; object-fit:cover; }
+.ph-edit { position:absolute; bottom:2px; right:2px; width:22px; height:22px; border-radius:50%; background:var(--purple); border:2px solid var(--bg2); display:flex; align-items:center; justify-content:center; font-size:10px; }
+.ph-name { font-size:18px; font-weight:700; margin-bottom:2px; }
+.ph-un { font-size:12px; color:var(--text3); margin-bottom:10px; }
+.ph-tags { display:flex; justify-content:center; gap:6px; flex-wrap:wrap; }
+
+/* STATS */
+.st-row { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:12px; }
+.st-box { background:var(--bg2); border:1px solid var(--border); border-radius:14px; padding:14px; text-align:center; }
+.st-v { font-size:20px; font-weight:700; background:linear-gradient(135deg,#818cf8,#c084fc); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.st-l { font-size:11px; color:var(--text3); margin-top:2px; }
+
+/* CARD */
+.sc { background:var(--bg2); border:1px solid var(--border); border-radius:16px; overflow:hidden; margin-bottom:12px; }
+.sc-title { font-size:10px; color:var(--text3); font-weight:700; letter-spacing:0.6px; text-transform:uppercase; padding:12px 16px 8px; }
+.si { display:flex; align-items:center; justify-content:space-between; padding:13px 16px; border-top:1px solid var(--border); cursor:pointer; transition:background 0.15s; text-decoration:none; }
+.si:first-of-type { border-top:none; }
+.si:hover { background:var(--bg3); }
+.si-l { display:flex; align-items:center; gap:11px; }
+.si-ic { width:32px; height:32px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:15px; flex-shrink:0; }
+.ic-v { background:rgba(99,102,241,0.14); }
+.ic-g { background:rgba(16,185,129,0.12); }
+.ic-o { background:rgba(245,158,11,0.12); }
+.ic-b { background:rgba(59,130,246,0.12); }
+.ic-p { background:rgba(139,92,246,0.12); }
+.ic-r { background:rgba(239,68,68,0.1); }
+.si-lb { font-size:13px; font-weight:500; color:var(--text); }
+.si-vl { font-size:11px; color:var(--text3); margin-top:1px; }
+.si-ar { font-size:18px; color:var(--text3); }
+
+/* SAVAT */
+.crt-item { display:flex; align-items:center; gap:10px; padding:10px 16px; border-top:1px solid var(--border); }
+.crt-thumb { width:38px; height:38px; border-radius:8px; overflow:hidden; background:var(--bg3); display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; }
+.crt-thumb img { width:100%; height:100%; object-fit:cover; }
+.crt-name { font-size:12px; font-weight:500; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:200px; }
+.crt-meta { font-size:11px; color:var(--text3); }
+.crt-price { font-size:12px; font-weight:700; color:#818cf8; margin-left:auto; flex-shrink:0; }
+.crt-empty { padding:20px; text-align:center; color:var(--text3); font-size:13px; }
+.crt-btns { padding:10px 16px; display:flex; gap:8px; border-top:1px solid var(--border); }
+
+/* ZAKAZ */
+.ord-item { display:flex; align-items:center; justify-content:space-between; padding:12px 16px; border-top:1px solid var(--border); gap:10px; }
+.ord-id { font-size:12px; font-weight:600; color:var(--text); }
+.ord-prod { font-size:11px; color:var(--text3); margin-top:2px; }
+.ord-date { font-size:10px; color:var(--text3); margin-top:2px; }
+.ord-price { font-size:13px; font-weight:700; color:#818cf8; }
+.ord-empty { padding:20px; text-align:center; color:var(--text3); font-size:13px; }
+
+/* MODAL */
+.mo { display:none !important; position:fixed; top:0; left:0; right:0; bottom:0; z-index:99999; background:rgba(0,0,0,0.85); backdrop-filter:blur(8px); align-items:center; justify-content:center; padding:20px; }
+.mo.on { display:flex !important; }
+.mb { background:var(--bg2); border:1px solid var(--border2); border-radius:20px; width:100%; max-width:360px; animation:mbIn 0.2s ease; }
+@keyframes mbIn { from{opacity:0;transform:scale(0.94) translateY(10px)} to{opacity:1;transform:scale(1) translateY(0)} }
+.mh { padding:18px 20px 14px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+.mt { font-size:15px; font-weight:700; }
+.mx { width:28px; height:28px; border-radius:50%; background:var(--bg3); border:1px solid var(--border); color:var(--text2); cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:14px; }
+.mx:hover { background:rgba(239,68,68,0.12); color:var(--red); border-color:rgba(239,68,68,0.3); }
+.mbd { padding:18px 20px; }
+.mf { padding:0 20px 20px; display:flex; gap:8px; }
+
+/* FIELD */
+.fl { margin-bottom:12px; }
+.fl:last-child { margin-bottom:0; }
+.fl label { display:block; font-size:11px; color:var(--text2); margin-bottom:5px; font-weight:500; }
+.fl input, .fl select { width:100%; background:var(--bg3); border:1px solid var(--border); color:var(--text); padding:10px 13px; border-radius:10px; font-size:13px; font-family:inherit; outline:none; transition:border-color 0.18s; }
+.fl input:focus, .fl select:focus { border-color:var(--purple); }
+.fl select option { background:var(--bg3); }
+
+/* TIL GRID */
+.lg { display:flex; gap:8px; }
+.lc { flex:1; padding:12px 6px; border-radius:12px; border:2px solid var(--border); background:var(--bg3); cursor:pointer; text-align:center; transition:all 0.18s; }
+.lc:hover { border-color:rgba(99,102,241,0.4); }
+.lc.on { border-color:var(--purple); background:rgba(99,102,241,0.1); }
+.lc .lf { font-size:22px; display:block; margin-bottom:4px; }
+.lc .ln { font-size:11px; font-weight:600; color:var(--text3); }
+.lc.on .ln { color:#818cf8; }
+
+/* AVATAR UPLOAD */
+.au { border:2px dashed var(--border2); border-radius:14px; padding:20px; text-align:center; cursor:pointer; transition:all 0.18s; }
+.au:hover { border-color:var(--purple); background:rgba(99,102,241,0.04); }
+.ap { width:64px; height:64px; border-radius:50%; background:linear-gradient(135deg,var(--purple),var(--purple2)); display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:700; color:#fff; margin:0 auto 10px; overflow:hidden; border:2px solid var(--border2); }
+.ap img { width:100%; height:100%; object-fit:cover; }
+
+/* TOAST */
+.toast { position:fixed; bottom:28px; left:50%; transform:translateX(-50%); z-index:99999; background:#10b981; color:#fff; padding:11px 22px; border-radius:14px; font-size:13px; font-weight:600; display:none; align-items:center; gap:8px; box-shadow:0 8px 28px rgba(16,185,129,0.35); white-space:nowrap; }
+.toast.on { display:flex; animation:tIn 0.25s ease; }
+@keyframes tIn { from{opacity:0;transform:translateX(-50%) translateY(10px)} to{opacity:1;transform:translateX(-50%) translateY(0)} }
+{% endblock %}
+
+{% block content %}
+<div class="pg">
+
+  {% if saved %}<div class="toast on" id="toast">✅ Saqlandi!</div>{% endif %}
+
+  <!-- HEADER -->
+  <div class="ph">
+    <div class="ph-av" onclick="oM('av')">
+      <div class="ph-av-img">
+        {% if profile.avatar %}<img src="{{ profile.avatar.url }}" alt="">
+        {% else %}{{ user.username|first|upper }}{% endif %}
+      </div>
+      <div class="ph-edit">✏️</div>
+    </div>
+    <div class="ph-name">{{ user.get_full_name|default:user.username }}</div>
+    <div class="ph-un">@{{ user.username }}{% if user.email %} · {{ user.email }}{% endif %}</div>
+    <div class="ph-tags">
+      <span class="badge badge-purple">
+        {% if profile.language == 'uz' %}🇺🇿 O'zbek{% elif profile.language == 'ru' %}🇷🇺 Русский{% else %}🇬🇧 English{% endif %}
+      </span>
+      {% if profile.location %}<span class="badge" style="background:var(--bg3);border:1px solid var(--border);color:var(--text3)">📍 {{ profile.location }}</span>{% endif %}
+      {% if user.seller_profile %}<span class="badge badge-green">🏪 Sotuvchi</span>{% endif %}
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="st-row">
+    <div class="st-box"><div class="st-v">{{ orders|length }}</div><div class="st-l">Zakazlar</div></div>
+    <div class="st-box"><div class="st-v">{{ cart_count }}</div><div class="st-l">Savatda</div></div>
+    <div class="st-box"><div class="st-v">{{ delivered_count }}</div><div class="st-l">Yetkazilgan</div></div>
+  </div>
+
+  <!-- SOZLAMALAR -->
+  <div class="sc">
+    <div class="sc-title">Profil sozlamalari</div>
+    <div class="si" onclick="oM('name')">
+      <div class="si-l"><div class="si-ic ic-v">👤</div><div><div class="si-lb">Ism va familiya</div><div class="si-vl">{{ user.get_full_name|default:"Kiritilmagan" }}</div></div></div>
+      <span class="si-ar">›</span>
+    </div>
+    <div class="si" onclick="oM('av')">
+      <div class="si-l"><div class="si-ic ic-g">🖼</div><div><div class="si-lb">Profil rasmi</div><div class="si-vl">{% if profile.avatar %}O'rnatilgan{% else %}O'rnatilmagan{% endif %}</div></div></div>
+      <span class="si-ar">›</span>
+    </div>
+    <div class="si" onclick="oM('phone')">
+      <div class="si-l"><div class="si-ic ic-o">📞</div><div><div class="si-lb">Telefon</div><div class="si-vl">{{ profile.phone|default:"Kiritilmagan" }}</div></div></div>
+      <span class="si-ar">›</span>
+    </div>
+    <div class="si" onclick="oM('loc')">
+      <div class="si-l"><div class="si-ic ic-b">📍</div><div><div class="si-lb">Manzil</div><div class="si-vl">{{ profile.location|default:"Kiritilmagan" }}</div></div></div>
+      <span class="si-ar">›</span>
+    </div>
+    <div class="si" onclick="oM('lang')">
+      <div class="si-l"><div class="si-ic ic-p">🌐</div><div><div class="si-lb">Til</div><div class="si-vl">{% if profile.language == 'uz' %}🇺🇿 O'zbek{% elif profile.language == 'ru' %}🇷🇺 Русский{% else %}🇬🇧 English{% endif %}</div></div></div>
+      <span class="si-ar">›</span>
+    </div>
+  </div>
+
+  <!-- SAVAT -->
+  <div class="sc">
+    <div class="sc-title">Savatcha</div>
+    {% if cart_items %}
+      {% for item in cart_items %}
+      <div class="crt-item">
+        <div class="crt-thumb">{% if item.product.image %}<img src="{{ item.product.image.url }}" alt="">{% else %}📱{% endif %}</div>
+        <div style="flex:1;min-width:0">
+          <div class="crt-name">{{ item.product.name }}</div>
+          <div class="crt-meta">{{ item.count }} dona</div>
+        </div>
+        <div class="crt-price">{{ item.item_total_price|floatformat:0 }} so'm</div>
+      </div>
+      {% endfor %}
+      <div class="crt-btns">
+        <a href="{% url 'cart_detail' %}" class="btn-secondary" style="flex:1;font-size:12px;padding:9px">Savatga o'tish</a>
+        <a href="{% url 'checkout' %}" class="btn-primary" style="flex:1;font-size:12px;padding:9px">Buyurtma berish</a>
+      </div>
+    {% else %}
+      <div class="crt-empty">
+        <div style="font-size:30px;margin-bottom:6px">🛒</div>
+        Savat bo'sh — <a href="{% url 'products' %}" style="color:var(--purple);text-decoration:none">xarid qiling</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- ZAKAZ TARIXI -->
+  <div class="sc">
+    <div class="sc-title">Zakaz tarixi</div>
+    {% if orders %}
+      {% for o in orders %}
+      <div class="ord-item">
+        <div>
+          <div class="ord-id">📦 #{{ o.id }}</div>
+          <div class="ord-prod">{% for i in o.items.all|slice:":2" %}{{ i.product.name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if o.items.count > 2 %}...{% endif %}</div>
+          <div class="ord-date">{{ o.created_at|date:"d.m.Y H:i" }}</div>
+        </div>
+        <div style="text-align:right">
+          <span class="badge {% if o.is_status == 'delivered' %}badge-green{% elif o.is_status == 'cancelled' %}badge-red{% elif o.is_status == 'shipped' %}badge-purple{% else %}badge-orange{% endif %}" style="margin-bottom:4px;display:inline-block">{{ o.get_is_status_display }}</span>
+          <div class="ord-price">{{ o.total_order_price|floatformat:0 }} so'm</div>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="ord-empty"><div style="font-size:30px;margin-bottom:6px">📭</div>Hali zakaz yo'q</div>
+    {% endif %}
+  </div>
+
+  <!-- DO'KON -->
+  <div class="sc">
+    <div class="sc-title">Do'kon</div>
+    {% if user.seller_profile %}
+    <a href="{% url 'seller_dashboard' %}" class="si">
+      <div class="si-l"><div class="si-ic ic-p">🏪</div><div><div class="si-lb">{{ user.seller_profile.shop_name }}</div><div class="si-vl">Boshqarish</div></div></div>
+      <span class="si-ar">›</span>
+    </a>
+    {% else %}
+    <a href="{% url 'become_seller' %}" class="si">
+      <div class="si-l"><div class="si-ic ic-g">🏪</div><div><div class="si-lb">Sotuvchi bo'lish</div><div class="si-vl">Do'kon oching</div></div></div>
+      <span class="si-ar">›</span>
+    </a>
+    {% endif %}
+  </div>
+
+  <!-- CHIQISH -->
+  <div class="sc">
+    <div class="sc-title">Hisob</div>
+    <a href="{% url 'logout' %}" class="si">
+      <div class="si-l"><div class="si-ic ic-r">🚪</div><div><div class="si-lb" style="color:var(--red)">Hisobdan chiqish</div></div></div>
+    </a>
+  </div>
+
+</div>
+
+<!-- MODALLAR -->
+
+<!-- ISM MODAL -->
+<div class="mo" id="mo-name">
+  <div class="mb">
+    <div class="mh"><span class="mt">👤 Ism va familiya</span><button class="mx" onclick="cM('name')">✕</button></div>
+    <form method="POST">{% csrf_token %}<input type="hidden" name="action" value="update_name">
+      <div class="mbd">
+        <div class="fl"><label>Ism</label><input type="text" name="first_name" value="{{ user.first_name }}" placeholder="Ismingiz" autofocus></div>
+        <div class="fl"><label>Familiya</label><input type="text" name="last_name" value="{{ user.last_name }}" placeholder="Familiyangiz"></div>
+      </div>
+      <div class="mf"><button type="submit" class="btn-primary" style="flex:1">Saqlash</button><button type="button" class="btn-secondary" onclick="cM('name')" style="flex:1">Bekor</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- AVATAR MODAL -->
+<div class="mo" id="mo-av">
+  <div class="mb">
+    <div class="mh"><span class="mt">🖼 Profil rasmi</span><button class="mx" onclick="cM('av')">✕</button></div>
+    <form method="POST" enctype="multipart/form-data">{% csrf_token %}<input type="hidden" name="action" value="update_avatar">
+      <div class="mbd">
+        <div class="au" onclick="document.getElementById('avF').click()">
+          <div class="ap" id="avP">{% if profile.avatar %}<img src="{{ profile.avatar.url }}" alt="">{% else %}{{ user.username|first|upper }}{% endif %}</div>
+          <div style="font-size:12px;color:var(--text3)">Rasm tanlash uchun bosing<br><span style="font-size:11px">JPG, PNG — max 5MB</span></div>
+          <input type="file" name="avatar" id="avF" accept="image/*" style="display:none" onchange="prvAv(this)">
+        </div>
+      </div>
+      <div class="mf"><button type="submit" class="btn-primary" style="flex:1">Saqlash</button><button type="button" class="btn-secondary" onclick="cM('av')" style="flex:1">Bekor</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- TELEFON MODAL -->
+<div class="mo" id="mo-phone">
+  <div class="mb">
+    <div class="mh"><span class="mt">📞 Telefon</span><button class="mx" onclick="cM('phone')">✕</button></div>
+    <form method="POST">{% csrf_token %}<input type="hidden" name="action" value="update_phone">
+      <div class="mbd"><div class="fl"><label>Telefon raqam</label><input type="tel" name="phone" value="{{ profile.phone|default:'' }}" placeholder="+998 90 123 45 67"></div></div>
+      <div class="mf"><button type="submit" class="btn-primary" style="flex:1">Saqlash</button><button type="button" class="btn-secondary" onclick="cM('phone')" style="flex:1">Bekor</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- MANZIL MODAL -->
+<div class="mo" id="mo-loc">
+  <div class="mb">
+    <div class="mh"><span class="mt">📍 Manzil</span><button class="mx" onclick="cM('loc')">✕</button></div>
+    <form method="POST">{% csrf_token %}<input type="hidden" name="action" value="update_location">
+      <div class="mbd"><div class="fl"><label>Shahar / Tuman</label><input type="text" name="location" value="{{ profile.location|default:'' }}" placeholder="Toshkent, Chilonzor"></div></div>
+      <div class="mf"><button type="submit" class="btn-primary" style="flex:1">Saqlash</button><button type="button" class="btn-secondary" onclick="cM('loc')" style="flex:1">Bekor</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- TIL MODAL -->
+<div class="mo" id="mo-lang">
+  <div class="mb">
+    <div class="mh"><span class="mt">🌐 Til tanlash</span><button class="mx" onclick="cM('lang')">✕</button></div>
+    <form method="POST">{% csrf_token %}<input type="hidden" name="action" value="update_lang">
+      <input type="hidden" name="language" id="lgVal" value="{{ profile.language }}">
+      <div class="mbd">
+        <div class="lg">
+          <div class="lc {% if profile.language == 'uz' %}on{% endif %}" onclick="pkLg('uz',this)"><span class="lf">🇺🇿</span><span class="ln">O'zbek</span></div>
+          <div class="lc {% if profile.language == 'ru' %}on{% endif %}" onclick="pkLg('ru',this)"><span class="lf">🇷🇺</span><span class="ln">Русский</span></div>
+          <div class="lc {% if profile.language == 'en' %}on{% endif %}" onclick="pkLg('en',this)"><span class="lf">🇬🇧</span><span class="ln">English</span></div>
+        </div>
+      </div>
+      <div class="mf"><button type="submit" class="btn-primary" style="flex:1">Saqlash</button><button type="button" class="btn-secondary" onclick="cM('lang')" style="flex:1">Bekor</button></div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Modal ochish
+function oM(n){
+  var el=document.getElementById('mo-'+n);
+  if(!el){ console.error('Modal topilmadi: mo-'+n); return; }
+  el.style.cssText='display:flex !important;';
+  el.classList.add('on');
+  document.body.style.overflow='hidden';
+}
+// Modal yopish
+function cM(n){
+  var el=document.getElementById('mo-'+n);
+  if(!el)return;
+  el.classList.remove('on');
+  el.style.cssText='display:none !important;';
+  document.body.style.overflow='';
+}
+// Tashqariga bosganда
+document.querySelectorAll('.mo').forEach(function(el){
+  el.addEventListener('click',function(e){ if(e.target===el) cM(el.id.replace('mo-','')); });
+});
+// Escape
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape') document.querySelectorAll('.mo.on').forEach(function(el){ cM(el.id.replace('mo-','')); });
+});
+// Avatar preview
+function prvAv(inp){
+  if(!inp.files||!inp.files[0])return;
+  var r=new FileReader();
+  r.onload=function(e){ document.getElementById('avP').innerHTML='<img src="'+e.target.result+'" style="width:100%;height:100%;object-fit:cover">'; };
+  r.readAsDataURL(inp.files[0]);
+}
+// Til tanlash
+function pkLg(code,el){
+  document.querySelectorAll('.lc').forEach(function(c){ c.classList.remove('on'); });
+  el.classList.add('on');
+  document.getElementById('lgVal').value=code;
+}
+// Toast
+{% if saved %}
+setTimeout(function(){
+  var t=document.getElementById('toast');
+  if(t){ t.style.transition='opacity 0.4s'; t.style.opacity='0'; setTimeout(function(){ t.style.display='none'; },400); }
+},2500);
+{% endif %}
+</script>
+{% endblock %}
